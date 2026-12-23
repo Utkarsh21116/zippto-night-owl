@@ -362,9 +362,9 @@ def generate_m4_charts(exp: dict) -> list[str]:
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6), gridspec_kw={"wspace": 0.34})
     # Left panel: relative % lift with 95% stratified bootstrap CI
     metrics_l = [
-        ("Night Orders /\nUser (PRIMARY)", ord_r),
-        ("Night Conversion\n(≥1 Order)", conv_r),
-        ("Day Orders /\nUser (Spillover)", day_r),
+        ("Night Orders\n(PRIMARY)", ord_r),
+        ("Night Conv.\n(≥1 Order)", conv_r),
+        ("Day Orders\n(Spillover)", day_r),
         ("Night Var CM*\n/ User (₹)", cm_r),
     ]
     x_l = np.arange(len(metrics_l))
@@ -399,10 +399,10 @@ def generate_m4_charts(exp: dict) -> list[str]:
         fontsize=10.5, fontweight="bold", loc="left", color=PALETTE["crimson"],
     )
     ax2.text(
-        0.5, 0.88,
+        0.78, 0.90,
         f"Total 8-wk loss if scaled\nto all 42k users:\n₹{cm_r['abs_diff'] * 42000 / 1e5:,.2f} Lakhs",
-        transform=ax2.transAxes, ha="center", va="top", fontsize=8.6, fontweight="bold",
-        color=PALETTE["crimson"], bbox=dict(boxstyle="round,pad=0.35", fc=PALETTE["crimson_soft"], ec=PALETTE["crimson"], alpha=0.5),
+        transform=ax2.transAxes, ha="center", va="top", fontsize=8.3, fontweight="bold",
+        color=PALETTE["crimson"], bbox=dict(boxstyle="round,pad=0.35", fc=PALETTE["crimson_soft"], ec=PALETTE["crimson"], alpha=0.55),
     )
 
     fig.suptitle(
@@ -489,6 +489,90 @@ def generate_m4_charts(exp: dict) -> list[str]:
         fontsize=11.1, fontweight="bold", y=1.03,
     )
     saved.append(_save(fig, "cate_fdr_forest.png"))
+
+    return saved
+
+
+def generate_bonus_charts(bonus: dict) -> list[str]:
+    """Generate editorial Bonus A (Daytime Halo) and Bonus B (4-Week Forecast + P&L) figures."""
+    saved = []
+
+    # 1. Bonus A: Pre- vs Post-Launch Daytime Orders/User (Exposing Selection Bias!)
+    hd = bonus["halo_descriptive"]
+    hs = bonus["halo_summary"]
+    fig, ax = plt.subplots(figsize=(9.2, 4.7))
+    x = np.arange(2)
+    w = 0.34
+    pre_vals = [hd.loc[0, "pre_day_orders_per_user"], hd.loc[1, "pre_day_orders_per_user"]]
+    post_vals = [hd.loc[0, "post_day_orders_per_user"], hd.loc[1, "post_day_orders_per_user"]]
+    ax.bar(x - w / 2, pre_vals, width=w, color=PALETTE["muted"], label="Pre-Launch (Wks 1–8)")
+    ax.bar(x + w / 2, post_vals, width=w, color=PALETTE["teal"], label="Post-Launch (Wks 9–16)")
+    for i in range(2):
+        ax.text(x[i] - w / 2, pre_vals[i] + 0.08, f"{pre_vals[i]:.2f}", ha="center", fontsize=9.5, fontweight="bold", color=PALETTE["muted"])
+        ax.text(x[i] + w / 2, post_vals[i] + 0.08, f"{post_vals[i]:.2f}", ha="center", fontsize=9.5, fontweight="bold", color=PALETTE["teal"])
+        d_val = post_vals[i] - pre_vals[i]
+        ax.text(x[i], max(pre_vals[i], post_vals[i]) + 0.42, f"Δ = {d_val:+.2f} orders/user", ha="center",
+                fontsize=8.6, fontweight="bold", color=PALETTE["navy"],
+                bbox=dict(boxstyle="round,pad=0.22", fc="#F1F5F9", ec=PALETTE["border"]))
+    ax.set_xticks(x)
+    ax.set_xticklabels(
+        [
+            f"Night Adopters\n(n = {int(hd.loc[0,'users']):,})",
+            f"Non-Night Users\n(n = {int(hd.loc[1,'users']):,})",
+        ],
+        fontsize=9.8, fontweight="bold",
+    )
+    ax.set_ylabel("Daytime Orders / User (8-Week Window)")
+    ax.set_ylim(0, max(post_vals) * 1.28)
+    ax.set_title(
+        "Bonus A — Daytime Halo Check: Night Adopters vs. Non-Night Users (Descriptive, NON-Causal)\n"
+        f"Pre-launch ratio: {hs['pre_launch_ratio_adopters_vs_non']:.2f}× | Post-launch ratio: {hs['post_launch_ratio_adopters_vs_non']:.2f}× | "
+        f"Descriptive DiD Δ = {hs['did_delta_diff_orders']:+.3f} (p = {hs['did_delta_pvalue']:.3f})",
+        fontsize=10.6, fontweight="bold", loc="left", pad=12,
+    )
+    ax.legend(frameon=True, facecolor="white", edgecolor=PALETTE["border"], fontsize=8.5, loc="upper right")
+    saved.append(_save(fig, "bonus_daytime_halo.png"))
+
+    # 2. Bonus B: 4-Week Daily Forecast + Backtest MAE Comparison
+    fc = bonus["forecast"]
+    full = fc["forecast_full"].copy()
+    full["date_dt"] = pd.to_datetime(full["date"])
+    obs = full[full["kind"] == "Observed"]
+    pred = full[full["kind"] == "Forecast"]
+    bt = fc["backtest"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.0, 4.9), gridspec_kw={"width_ratios": [1.85, 1], "wspace": 0.28})
+    ax1.plot(obs["date_dt"], obs["orders"], color=PALETTE["navy"], linewidth=1.9, label="Observed Daily Night Orders")
+    ax1.plot(pred["date_dt"], pred["orders"], color=PALETTE["amber"], linewidth=2.2, linestyle="--", label=f"Forecast ({fc['winner']})")
+    ax1.fill_between(pred["date_dt"], pred["lo_95"], pred["hi_95"], color=PALETTE["amber"], alpha=0.14, label="95% Prediction Interval")
+    ax1.fill_between(pred["date_dt"], pred["lo_80"], pred["hi_80"], color=PALETTE["amber"], alpha=0.26, label="80% Prediction Interval")
+    ax1.axvline(obs["date_dt"].max(), color=PALETTE["muted"], linestyle=":", linewidth=1.2)
+    ax1.set_ylabel("Daily Delivered Night Orders")
+    ax1.set_title(
+        f"4-Week Forecast: {fc['total_4wk_point_orders']:,.0f} Total Night Orders (23 Nov – 20 Dec)",
+        fontsize=10.5, fontweight="bold", loc="left",
+    )
+    ax1.tick_params(axis="x", rotation=25)
+    ax1.legend(loc="lower left", frameon=True, facecolor="white", edgecolor=PALETTE["border"], fontsize=7.8)
+
+    y_b = np.arange(len(bt))
+    b_cols = [PALETTE["teal"] if i == 0 else PALETTE["muted"] for i in range(len(bt))]
+    ax2.barh(y_b, bt["mae"], color=b_cols, height=0.55)
+    for i, r in bt.iterrows():
+        ax2.text(r["mae"] + 1.0, i, f"{r['mae']:.1f}  (MAPE {r['mape_pct']:.1f}%)", va="center", fontsize=8.3,
+                 fontweight="bold", color=PALETTE["teal"] if i == 0 else PALETTE["slate"])
+    ax2.set_yticks(y_b)
+    ax2.set_yticklabels(bt["model"], fontsize=8.6, fontweight="bold")
+    ax2.invert_yaxis()
+    ax2.set_xlabel("Out-of-Sample MAE (orders/day)")
+    ax2.set_xlim(0, bt["mae"].max() * 1.52)
+    ax2.set_title("Rolling-Origin Backtest (14 Test Days)", fontsize=10.5, fontweight="bold", loc="left")
+
+    fig.suptitle(
+        "Bonus B — 4-Week Night Demand Forecast Selected by Rolling-Origin Out-of-Sample Error",
+        fontsize=11.3, fontweight="bold", y=1.02,
+    )
+    saved.append(_save(fig, "bonus_forecast_4wk.png"))
 
     return saved
 

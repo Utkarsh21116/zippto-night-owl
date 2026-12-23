@@ -1,0 +1,14 @@
+{
+  "halo": {
+    "pre_launch_ratio_adopters_vs_non": 1.0161274445465285,
+    "post_launch_ratio_adopters_vs_non": 1.0005276342268608,
+    "pre_launch_diff_orders": 0.05481925023262946,
+    "pre_launch_diff_pvalue": 0.1301793017696079,
+    "did_delta_diff_orders": -0.05300561140506792,
+    "did_delta_pvalue": 0.08889780166648438,
+    "avg_post_night_orders_among_adopters": 3.2719669937555755
+  },
+  "forecast_winner": "7-Day Moving Average",
+  "forecast_resid_sd": 22.47648343696824,
+  "total_4wk_point_orders": 14151.999999999996
+}
