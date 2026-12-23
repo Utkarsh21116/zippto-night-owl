@@ -1,0 +1,2 @@
+check,free_delivery_pct,control_pct,diff_pp,free_count,free_orders,control_count,control_orders,z_stat,p_value,free_double_subsidy_discount_inr
+NIGHT15 redemption rate (night orders),18.00812492065507,18.25005519169917,-0.2419302710440968,2837,15754,2480,13589,-0.5364849857616399,0.5916234098410504,168963.3

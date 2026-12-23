@@ -324,3 +324,171 @@ def generate_m2_charts(econ: dict, m3_numeric: dict) -> list[str]:
     saved.append(_save(fig, "sla_asymmetry.png"))
 
     return saved
+
+
+def generate_m4_charts(exp: dict) -> list[str]:
+    """Generate all 4 M4 editorial experiment forensics figures."""
+    saved = []
+
+    # 1. Balance Love Plot (|SMD|)
+    bal = exp["balance"].sort_values("abs_smd", ascending=True).reset_index(drop=True)
+    srm = exp["srm"]
+    fig, ax = plt.subplots(figsize=(9.5, 5.1))
+    y = np.arange(len(bal))
+    colors = [PALETTE["teal"] if v < 0.05 else (PALETTE["amber"] if v < 0.1 else PALETTE["crimson"]) for v in bal["abs_smd"]]
+    ax.hlines(y, 0, bal["abs_smd"], color="#CBD5E1", linewidth=1.6, zorder=1)
+    ax.scatter(bal["abs_smd"], y, color=colors, s=68, zorder=2, edgecolor="white", linewidth=0.8)
+    ax.axvline(0.05, color=PALETTE["teal"], linestyle="--", linewidth=1.3, label="Tight balance (|SMD| = 0.05)")
+    ax.axvline(0.10, color=PALETTE["crimson"], linestyle=":", linewidth=1.4, label="Common diagnostic ref (|SMD| = 0.10)")
+    ax.set_yticks(y)
+    ax.set_yticklabels(bal["covariate"], fontsize=9)
+    ax.set_xlabel("|Standardized Mean Difference| (Free Delivery vs. Control)")
+    ax.set_xlim(0, max(0.12, bal["abs_smd"].max() * 1.35))
+    ax.set_title(
+        f"Pre-Treatment Randomization Balance (n = {srm['n_total']:,} assigned users)\n"
+        f"SRM Check: {srm['n_free_delivery']:,} Free vs {srm['n_control']:,} Control (p = {srm['p_value']:.3f}) — Max |SMD| = {bal['abs_smd'].max():.4f}",
+        fontsize=11, fontweight="bold", loc="left", pad=10,
+    )
+    ax.legend(loc="lower right", frameon=True, facecolor="white", edgecolor=PALETTE["border"], fontsize=8.3)
+    saved.append(_save(fig, "balance_plot.png"))
+
+    # 2. Primary ITT Outcomes Dual Panel (Orders lift vs Variable CM loss per user!)
+    smry = exp["summary"].set_index("metric")
+    ord_r = smry.loc["night_orders"]
+    conv_r = smry.loc["night_conversion_pct"] if "night_conversion_pct" in smry.index else smry.loc["night_converted"]
+    cm_r = smry.loc["night_var_cm_refrev"]
+    day_r = smry.loc["day_orders"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.2, 4.6), gridspec_kw={"wspace": 0.34})
+    # Left panel: relative % lift with 95% stratified bootstrap CI
+    metrics_l = [
+        ("Night Orders /\nUser (PRIMARY)", ord_r),
+        ("Night Conversion\n(≥1 Order)", conv_r),
+        ("Day Orders /\nUser (Spillover)", day_r),
+        ("Night Var CM*\n/ User (₹)", cm_r),
+    ]
+    x_l = np.arange(len(metrics_l))
+    lifts = [r["rel_lift_pct"] for _, r in metrics_l]
+    err_lo = [r["rel_lift_pct"] - r["rel_ci_low_pct"] for _, r in metrics_l]
+    err_hi = [r["rel_ci_high_pct"] - r["rel_lift_pct"] for _, r in metrics_l]
+    c_bars = [PALETTE["teal"] if (r["rel_ci_low_pct"] > 0) else (PALETTE["crimson"] if r["rel_ci_high_pct"] < 0 else PALETTE["muted"]) for _, r in metrics_l]
+    ax1.bar(x_l, lifts, color=c_bars, width=0.58, alpha=0.92)
+    ax1.errorbar(x_l, lifts, yerr=[err_lo, err_hi], fmt="none", ecolor=PALETTE["navy"], elinewidth=1.8, capsize=5)
+    ax1.axhline(0, color=PALETTE["navy"], linewidth=1.0)
+    for i, (lbl, r) in enumerate(metrics_l):
+        y_txt = r["rel_ci_high_pct"] + 2.5 if r["rel_lift_pct"] >= 0 else r["rel_ci_low_pct"] - 3.0
+        va = "bottom" if r["rel_lift_pct"] >= 0 else "top"
+        ax1.text(i, y_txt, f"{r['rel_lift_pct']:+.1f}%\n(p={r['p_value']:.2g})", ha="center", va=va, fontsize=8.0, fontweight="bold", color=c_bars[i])
+    ax1.set_xticks(x_l)
+    ax1.set_xticklabels([m[0] for m in metrics_l], fontsize=8.5, fontweight="bold")
+    ax1.set_ylabel("Relative Lift % (Free vs. Control, 95% Boot CI)")
+    ax1.set_ylim(min(min(lifts) - 18, -45), max(max(lifts) + 18, 32))
+    ax1.set_title("ITT Relative Lift (8-Week Pooled)", fontsize=10.5, fontweight="bold", loc="left")
+
+    # Right panel: Night Variable CM (refund-adjusted) per assigned user — Control vs Free
+    vals_cm = [cm_r["control_mean"], cm_r["free_mean"]]
+    ax2.bar([0, 1], vals_cm, color=[PALETTE["teal"], PALETTE["amber"]], width=0.52)
+    for i, v in enumerate(vals_cm):
+        ax2.text(i, v + 0.9, f"₹{v:.2f}", ha="center", fontsize=10, fontweight="bold", color=PALETTE["navy"])
+    ax2.set_xticks([0, 1])
+    ax2.set_xticklabels(["Control\n(₹25 Night Fee)", "Free Delivery\n(₹0 Night Fee)"], fontsize=9.5, fontweight="bold")
+    ax2.set_ylabel("₹ Night Variable CM / Assigned User (8 wks)")
+    ax2.set_ylim(0, max(vals_cm) * 1.28)
+    ax2.set_title(
+        f"Profit Impact: ₹{cm_r['abs_diff']:+.2f}/User ({cm_r['rel_lift_pct']:+.1f}%)",
+        fontsize=10.5, fontweight="bold", loc="left", color=PALETTE["crimson"],
+    )
+    ax2.text(
+        0.5, 0.88,
+        f"Total 8-wk loss if scaled\nto all 42k users:\n₹{cm_r['abs_diff'] * 42000 / 1e5:,.2f} Lakhs",
+        transform=ax2.transAxes, ha="center", va="top", fontsize=8.6, fontweight="bold",
+        color=PALETTE["crimson"], bbox=dict(boxstyle="round,pad=0.35", fc=PALETTE["crimson_soft"], ec=PALETTE["crimson"], alpha=0.5),
+    )
+
+    fig.suptitle(
+        "Free Delivery Experiment (ITT, n = 42,000 Users): Higher Orders, Substantially Lower Profit per User",
+        fontsize=11.3, fontweight="bold", y=1.02,
+    )
+    saved.append(_save(fig, "treatment_control_primary.png"))
+
+    # 3. Weekly Novelty Effect (THE SHOWSTOPPER!)
+    wk = exp["weekly"]
+    tr = exp["trend_results"]
+    mde_w8 = exp["mde"].loc[exp["mde"]["window"].str.contains("Week 8"), "mde_rel_pct_80pct"].iloc[0]
+
+    fig, ax = plt.subplots(figsize=(10.8, 5.2))
+    x_w = wk["post_launch_week"].to_numpy()
+    y_w = wk["rel_lift_pct"].to_numpy()
+    lo_w = wk["rel_ci_low_pct"].to_numpy()
+    hi_w = wk["rel_ci_high_pct"].to_numpy()
+
+    ax.fill_between(x_w, lo_w, hi_w, color=PALETTE["amber"], alpha=0.18, label="95% Stratified User-Bootstrap CI")
+    ax.plot(x_w, y_w, color=PALETTE["amber"], marker="o", markersize=7.5, linewidth=2.4, label="Weekly % Lift (Night Orders / User)")
+    ax.axhline(0, color=PALETTE["navy"], linewidth=1.2, linestyle="--", label="Zero Effect Line (0%)")
+    ax.axhline(ord_r["rel_lift_pct"], color=PALETTE["muted"], linewidth=1.1, linestyle=":", label=f"8-Wk Pooled Avg ({ord_r['rel_lift_pct']:+.1f}%)")
+
+    for i in range(len(x_w)):
+        va = "bottom" if i % 2 == 0 or y_w[i] > 5 else "top"
+        dy = 2.0 if va == "bottom" else -2.2
+        ax.text(x_w[i], y_w[i] + dy, f"{y_w[i]:+.1f}%", ha="center", va=va, fontsize=8.4, fontweight="bold", color=PALETTE["navy"])
+
+    ax.set_xticks(x_w)
+    ax.set_xticklabels([f"Wk {w}\n(Cal {w+8})" for w in x_w], fontsize=9)
+    ax.set_ylabel("Relative % Lift (Free Delivery vs. Control)")
+    ax.set_ylim(min(lo_w.min() - 6, -15), hi_w.max() + 9)
+    ax.set_title(
+        "Weekly Novelty Decay: Free-Delivery Lift Fades Steeply Over 8 Post-Launch Weeks\n"
+        f"Clustered Trend Test: slope = {tr['orders_interaction_coef']:+.4f} orders/user/wk (p = {tr['orders_interaction_pvalue']:.2e}) | "
+        f"Wk 8 MDE (80% power) = ±{mde_w8:.1f}%",
+        fontsize=10.8, fontweight="bold", loc="left", pad=12,
+    )
+    ax.legend(loc="upper right", frameon=True, facecolor="white", edgecolor=PALETTE["border"], fontsize=8.3)
+    ax.text(
+        0.0, -0.17,
+        "Note: A point estimate near 0% in late weeks whose 95% CI crosses 0% means the effect is statistically inconclusive — not proven to be exactly zero.",
+        transform=ax.transAxes, fontsize=7.8, color=PALETTE["muted"],
+    )
+    saved.append(_save(fig, "weekly_novelty_effect.png"))
+
+    # 4. CATE Forest Plot (City & Pre-Launch Segment with BH-FDR significance!)
+    cate = exp["cate"][exp["cate"]["dimension"].isin(["City", "Pre-Launch Segment"])].copy()
+    cate["row_label"] = cate["dimension"].str.replace("Pre-Launch Segment", "Segment") + ": " + cate["segment"]
+    cate = cate.iloc[::-1].reset_index(drop=True)
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(12.2, 5.1), sharey=True, gridspec_kw={"wspace": 0.14})
+    yc = np.arange(len(cate))
+    # Left: Orders % lift
+    c_ord = [PALETTE["teal"] if bool(r["orders_sig_fdr_05"]) else PALETTE["muted"] for _, r in cate.iterrows()]
+    ax1.errorbar(
+        cate["orders_lift_pct"], yc,
+        xerr=[cate["orders_lift_pct"] - cate["orders_lift_ci_low_pct"], cate["orders_lift_ci_high_pct"] - cate["orders_lift_pct"]],
+        fmt="o", color=PALETTE["navy"], ecolor="#94A3B8", elinewidth=1.7, capsize=4, markersize=0, zorder=1,
+    )
+    ax1.scatter(cate["orders_lift_pct"], yc, color=c_ord, s=75, zorder=2, edgecolor="white")
+    ax1.axvline(0, color=PALETTE["navy"], linestyle="--", linewidth=1.0)
+    ax1.set_yticks(yc)
+    ax1.set_yticklabels(cate["row_label"], fontsize=9.2, fontweight="bold")
+    ax1.set_xlabel("Night Orders / User Lift % (95% Boot CI)")
+    ax1.set_title("Order Lift by Subgroup (FDR-Colored)", fontsize=10.5, fontweight="bold", loc="left")
+
+    # Right: Incremental Variable CM / User (₹)
+    c_cm = [PALETTE["crimson"] if bool(r["cm_sig_fdr_05"]) and r["cm_diff_per_user"] < 0 else (PALETTE["teal"] if bool(r["cm_sig_fdr_05"]) else PALETTE["muted"]) for _, r in cate.iterrows()]
+    ax2.errorbar(
+        cate["cm_diff_per_user"], yc,
+        xerr=[cate["cm_diff_per_user"] - cate["cm_diff_ci_low"], cate["cm_diff_ci_high"] - cate["cm_diff_per_user"]],
+        fmt="o", color=PALETTE["navy"], ecolor="#94A3B8", elinewidth=1.7, capsize=4, markersize=0, zorder=1,
+    )
+    ax2.scatter(cate["cm_diff_per_user"], yc, color=c_cm, s=75, zorder=2, edgecolor="white")
+    ax2.axvline(0, color=PALETTE["navy"], linestyle="--", linewidth=1.0)
+    ax2.set_xlabel("Incremental Night Var. CM / User (₹, 95% Boot CI)")
+    ax2.set_title("Profit Impact / User (FDR-Colored)", fontsize=10.5, fontweight="bold", loc="left")
+
+    fig.suptitle(
+        "Heterogeneous Treatment Effects (CATE) with Benjamini-Hochberg FDR Correction (q < 0.05)\n"
+        "Testing whether free delivery pays off for ANY city or pre-launch customer segment",
+        fontsize=11.1, fontweight="bold", y=1.03,
+    )
+    saved.append(_save(fig, "cate_fdr_forest.png"))
+
+    return saved
+

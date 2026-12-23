@@ -1,0 +1,35 @@
+{
+  "srm": {
+    "n_free_delivery": 21098,
+    "n_control": 20902,
+    "n_total": 42000,
+    "free_share_pct": 50.23333333333333,
+    "chi2_stat": 0.9146666666666666,
+    "p_value": 0.33887923920748797,
+    "srm_detected_p001": false
+  },
+  "trend_test": {
+    "orders_interaction_coef": -0.003374659660388945,
+    "orders_interaction_se": 0.0004486038226032308,
+    "orders_interaction_pvalue": 5.3704345474622084e-14,
+    "orders_main_treated_coef": 0.012072084331741043,
+    "orders_main_treated_pvalue": 1.6436929036454337e-10,
+    "cm_interaction_coef": -0.1363198320192614,
+    "cm_interaction_se": 0.031186940826358915,
+    "cm_interaction_pvalue": 1.2364766828274468e-05,
+    "n_panel_rows": 336000,
+    "n_clusters_users": 42000,
+    "note": "Linear trend test with week FE and customer-clustered SEs; diagnostic only alongside weekly bootstrap CIs."
+  },
+  "sutva_stats": {
+    "r_orders_vs_ctrl_del_min": 0.0265859990645663,
+    "p_orders_vs_ctrl_del_min": 0.4267093969261855,
+    "r_free_share_vs_ctrl_del_min": -0.027103071799718964,
+    "p_free_share_vs_ctrl_del_min": 0.4177680148496933,
+    "r_orders_vs_ctrl_ontime": -0.032911968429010154,
+    "p_orders_vs_ctrl_ontime": 0.3250890630067199,
+    "congestion_signal_detected": false
+  },
+  "bootstrap_reps": 5000,
+  "random_seed": 42
+}

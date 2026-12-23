@@ -1,0 +1,5 @@
+metric,unit,estimand_type,n_free_buyers,n_control_buyers,free_value,control_value,abs_diff,rel_diff_pct
+Night AOV among purchasers (₹),INR/order,Conditional / descriptive (selection possible),4542,4426,475.5359407134696,474.542722054603,0.9932186588665672,0.20930015627808599
+Night freq among purchasers,orders/buyer,Conditional / descriptive (selection possible),4542,4426,3.468516072214883,3.070266606416629,0.39824946579825404,12.971168854390111
+Night repeat rate among buyers (%),%,Conditional / descriptive (selection possible),4542,4426,88.11096433289299,83.25802078626299,4.8529435466300015,5.8288000372820585
+Night refund rate (% of GMV),%,Conditional / descriptive (selection possible),4542,4426,2.7048453422366214,2.7349088987844814,-0.03006355654785997,-1.0992525769769366
