@@ -1,0 +1,10 @@
+step,rows_delta_or_total,rule,notes
+Raw orders.csv rows,340249,—,"Source file total (incl. duplicates, refunds, cancelled, test)"
+Removed: exact raw duplicate rows,-1133,exact match all 15 cols,Identical across every raw column
+Removed: representation duplicate rows,-2569,same canonical record,"Differ only in city spelling (1,794 IDs) and/or UTC-vs-IST (1,547 IDs)"
+Subtotal: unique transaction rows,336547,"336,547",One unique row per order_id / refund_id
+Split to refunds_clean (status=REFUNDED),-10005,100% end in -R,Linked to delivered non-test originals (0 orphans)
+Excluded: cancelled (non-test),-8661,status=CANCELLED,All have null delivered_minutes
+Excluded: test orders (delivered),-870,is_test=True,Delivered test traffic excluded
+Excluded: test orders (cancelled),-30,is_test=True,Cancelled test traffic excluded
+"Final orders_clean (delivered, non-test, 16 wks)",316981,Q1 baseline,"100% have valid delivered_minutes, city, IST ts, experiment group"

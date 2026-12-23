@@ -1,0 +1,78 @@
+{
+  "generated_at": "2026-12-24T00:43:14",
+  "raw_rows": 340249,
+  "raw_utc_rows_q11": 102224,
+  "raw_app_rows": 238025,
+  "post_dedup_utc_rows": 100367,
+  "raw_exact_duplicates": 1133,
+  "representation_duplicates": 2569,
+  "total_duplicates_removed_q10": 3702,
+  "diff_city_dup_order_ids": 1794,
+  "diff_source_system_dup_order_ids": 1547,
+  "rows_after_dedup": 336547,
+  "refund_rows_raw": 10128,
+  "refund_rows_clean": 10005,
+  "orphan_refunds": 0,
+  "refund_exceeds_net_merch_count": 275,
+  "refund_post_nov22_spillover_count": 36,
+  "refund_ratio_min": 0.19997818618094562,
+  "refund_ratio_median": 0.6,
+  "refund_ratio_max": 1.0,
+  "raw_test_rows": 917,
+  "excluded_breakdown": {
+    "cancelled": 8661,
+    "test_delivered": 870,
+    "test_cancelled": 30
+  },
+  "raw_city_variant_count": 13,
+  "raw_city_counts": {
+    "Bengaluru": 80300,
+    "Mumbai": 72839,
+    "Gurugram": 42640,
+    "Hyderabad": 42111,
+    "Bombay": 15687,
+    "mumbai": 15577,
+    "bengaluru ": 11624,
+    "Bangalore": 11578,
+    "BLR": 11501,
+    "Gurgaon": 9228,
+    "gurugram": 9088,
+    "hyderabad ": 9041,
+    "Hyd": 9035
+  },
+  "raw_null_delivered_minutes_by_status": {
+    "CANCELLED": 8793,
+    "DELIVERED": 0,
+    "REFUNDED": 10128
+  },
+  "delivered_clean_orders_q1": 316981,
+  "post_launch_delivered_orders": 173726,
+  "post_launch_night_orders": 29343,
+  "post_launch_day_orders": 144383,
+  "pre_launch_delivered_orders": 143255,
+  "pre_launch_night_orders": 0,
+  "min_delivered_ts_ist": "2026-08-03 06:00:31+05:30",
+  "max_delivered_ts_ist": "2026-11-22 23:59:33+05:30",
+  "users_experiment_count": 42000,
+  "users_by_group": {
+    "free_delivery": 21098,
+    "control": 20902
+  },
+  "store_nights_total": 896,
+  "store_nights_zero_order": 0,
+  "total_fixed_cost_inr": 2060800.0,
+  "allocated_fixed_cost_inr": 2060800.0,
+  "unallocated_zero_order_fixed_cost_inr": 0.0,
+  "tz_proof": {
+    "cross_system_dup_pairs": 1547,
+    "exact_ist_matches": 1547,
+    "max_diff_seconds": 0.0
+  },
+  "inactive_hours_ist": [
+    4,
+    5
+  ],
+  "riders_count": 240,
+  "stores_total": 28,
+  "stores_night_enabled": 16
+}

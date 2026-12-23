@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.tmp
+
+# Secrets (never commit)
+.env
+*.pem
+*.key
+.streamlit/secrets.toml
+
+# Working source blueprint (optional local file)
+Zippto_Final_Execution_Blueprint.docx
+
+# Raw data is read-only; keep ignored only if too large, otherwise note:
+# orders.csv is 36.9 MB (< 100 MB GitHub limit). Uncomment below if excluding raw data:
+# Data/*.csv
+# Data/*.json
