@@ -1,0 +1,5 @@
+city,weeks_evaluated,weeks_passing_paid,longest_passing_streak,passes_latest_4_consecutive,passes_ever_4_consecutive,total_8wk_modeled_paid_net_refrev,total_8wk_observed_net_refrev,verdict
+Bengaluru,8,8,8,True,True,47162.1958532685,-46671.44304561917,KEEP (Paid)
+Gurugram,8,0,0,False,False,-240408.4304225397,-279918.50778572366,RESTRUCTURE / SUNSET
+Hyderabad,8,0,0,False,False,-221155.15910053824,-276420.2796957877,RESTRUCTURE / SUNSET
+Mumbai,8,2,1,False,False,-29845.245518514625,-110085.78911651894,RESTRUCTURE / SUNSET

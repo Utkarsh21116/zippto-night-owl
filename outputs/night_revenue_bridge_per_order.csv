@@ -1,0 +1,12 @@
+step,inr_per_order,kind
+Gross GMV,475.07597246361996,total
+Discounts,-10.840027945336194,delta
+COGS (78%),-362.1040367242613,delta
+Merch CM (22%),102.13190779402242,subtotal
+Delivery Fee,11.577718706335412,delta
+Rider Cost,-58.0,delta
+Packaging,-7.0,delta
+Variable CM,48.70962650035784,subtotal
+Refund Margin Rev.,-2.7803084225760655,delta
+Fixed Store Cost,-70.23140101557442,delta
+Net CM / Order,-24.30208293779264,total

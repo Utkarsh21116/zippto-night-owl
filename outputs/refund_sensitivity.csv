@@ -1,0 +1,7 @@
+segment,case,refund_adjustment_inr,total_variable_cm,fixed_cost,total_net_cm,net_cm_per_order,note
+Night (00-04 IST),1. Baseline (cost_sheet.json verbatim),0.0,1429286.5704,2060800.0,-631513.4295999999,-21.521774515216574,Official Q6 formula; ignores lost margin on refunded items.
+Night (00-04 IST),2. Economic Recommended (22% refund-margin reversal),-81582.59004364948,1347703.9803563505,2060800.0,-713096.0196436495,-24.30208293779264,Pro-rates discount (D08); reverses 22% margin earned on refunded goods.
+Night (00-04 IST),3. Severe Stress (100% refunded GMV cash loss),-378998.28,1050288.2904,2060800.0,-1010511.7096,-34.43791396926013,Worst-case stress only (assumes zero supplier recovery/insurance).
+Day (06-24 IST),1. Baseline (cost_sheet.json verbatim),0.0,14030313.759200001,0.0,14030313.759200001,97.17427785265579,Official Q6 formula; ignores lost margin on refunded items.
+Day (06-24 IST),2. Economic Recommended (22% refund-margin reversal),-323739.0197143272,13706574.739485674,0.0,13706574.739485674,94.93205390860194,Pro-rates discount (D08); reverses 22% margin earned on refunded goods.
+Day (06-24 IST),3. Severe Stress (100% refunded GMV cash loss),-1503782.7500000002,12526531.009200001,0.0,12526531.009200001,86.75904371844331,Worst-case stress only (assumes zero supplier recovery/insurance).
