@@ -523,14 +523,17 @@ def generate_bonus_charts(bonus: dict) -> list[str]:
         fontsize=9.8, fontweight="bold",
     )
     ax.set_ylabel("Daytime Orders / User (8-Week Window)")
-    ax.set_ylim(0, max(post_vals) * 1.28)
+    ax.set_ylim(0, max(post_vals) * 1.38)
     ax.set_title(
         "Bonus A — Daytime Halo Check: Night Adopters vs. Non-Night Users (Descriptive, NON-Causal)\n"
         f"Pre-launch ratio: {hs['pre_launch_ratio_adopters_vs_non']:.2f}× | Post-launch ratio: {hs['post_launch_ratio_adopters_vs_non']:.2f}× | "
         f"Descriptive DiD Δ = {hs['did_delta_diff_orders']:+.3f} (p = {hs['did_delta_pvalue']:.3f})",
         fontsize=10.6, fontweight="bold", loc="left", pad=12,
     )
-    ax.legend(frameon=True, facecolor="white", edgecolor=PALETTE["border"], fontsize=8.5, loc="upper right")
+    ax.legend(
+        frameon=True, facecolor="white", edgecolor=PALETTE["border"], fontsize=8.5,
+        loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2,
+    )
     saved.append(_save(fig, "bonus_daytime_halo.png"))
 
     # 2. Bonus B: 4-Week Daily Forecast + Backtest MAE Comparison
