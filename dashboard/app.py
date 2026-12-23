@@ -56,25 +56,104 @@ st.markdown(
     <style>
       /* Executive typography & clean spacing */
       .block-container { padding-top: 1.4rem; padding-bottom: 2.5rem; max-width: 1400px; }
+      /* ── Clean, high-contrast executive sidebar (WCAG AAA, zero hidden text) ── */
       section[data-testid="stSidebar"] {
-        background-color: #0F172A;
-        color: #F8FAFC;
+        background-color: #FFFFFF;
+        border-right: 1px solid #E2E8F0;
+        min-width: 300px !important;
+        max-width: 315px !important;
       }
-      section[data-testid="stSidebar"] label,
-      section[data-testid="stSidebar"] .stMarkdown,
-      section[data-testid="stSidebar"] p,
-      section[data-testid="stSidebar"] span {
-        color: #E2E8F0 !important;
+      section[data-testid="stSidebar"] .block-container {
+        padding-top: 1.2rem;
+        padding-bottom: 1.5rem;
+        padding-left: 1rem;
+        padding-right: 1rem;
       }
-      section[data-testid="stSidebar"] h1,
-      section[data-testid="stSidebar"] h2,
-      section[data-testid="stSidebar"] h3 {
-        color: #FDE68A !important;
-      }
-      /* Fix selectbox / multiselect text contrast inside dark sidebar */
-      section[data-testid="stSidebar"] div[data-baseweb="select"] span,
-      section[data-testid="stSidebar"] div[data-baseweb="select"] input {
+      /* Force crisp dark text on all native sidebar labels & radio options */
+      section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] p,
+      section[data-testid="stSidebar"] [data-testid="stWidgetLabel"] label {
         color: #0F172A !important;
+        font-weight: 700 !important;
+        font-size: 0.80rem !important;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+      section[data-testid="stSidebar"] [role="radiogroup"] {
+        gap: 0.35rem;
+      }
+      section[data-testid="stSidebar"] [role="radiogroup"] label {
+        background: #F8FAFC;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 8px 12px !important;
+        width: 100%;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      section[data-testid="stSidebar"] [role="radiogroup"] label:hover {
+        background: #FFFBEB;
+        border-color: #FCD34D;
+      }
+      section[data-testid="stSidebar"] [role="radiogroup"] label p,
+      section[data-testid="stSidebar"] [role="radiogroup"] label span,
+      section[data-testid="stSidebar"] [role="radiogroup"] label div {
+        color: #0F172A !important;
+        font-weight: 600 !important;
+        font-size: 0.88rem !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+      section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {
+        background: #FFFBEB;
+        border-color: #D97706;
+        border-left: 4px solid #D97706;
+      }
+      section[data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) p {
+        color: #92400E !important;
+        font-weight: 700 !important;
+      }
+      /* Crisp multiselect pills with white text on slate/amber */
+      section[data-testid="stSidebar"] span[data-baseweb="tag"] {
+        background-color: #1E293B !important;
+        border-radius: 6px !important;
+        max-width: 100% !important;
+      }
+      section[data-testid="stSidebar"] span[data-baseweb="tag"] span {
+        color: #FFFFFF !important;
+        font-size: 0.76rem !important;
+        font-weight: 600 !important;
+      }
+      section[data-testid="stSidebar"] span[data-baseweb="tag"] svg {
+        fill: #CBD5E1 !important;
+      }
+      .sidebar-brand {
+        background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        color: #FFFFFF;
+        border-radius: 10px;
+        padding: 14px 16px;
+        border-left: 4px solid #D97706;
+        margin-bottom: 14px;
+      }
+      .sidebar-brand-title {
+        font-size: 1.12rem;
+        font-weight: 800;
+        color: #FDE68A;
+        margin: 0 0 2px 0;
+      }
+      .sidebar-brand-sub {
+        font-size: 0.76rem;
+        color: #CBD5E1;
+        margin: 0;
+        line-height: 1.3;
+      }
+      .sidebar-note {
+        background: #F1F5F9;
+        border: 1px solid #E2E8F0;
+        border-radius: 8px;
+        padding: 9px 11px;
+        font-size: 0.75rem;
+        color: #334155;
+        line-height: 1.4;
       }
       .kpi-card {
         background: #FFFFFF;
@@ -213,9 +292,13 @@ def main() -> None:
 
     # ── Sidebar Navigation & Global Filters ────────────────────────────────────
     with st.sidebar:
-        st.markdown("## 🦉 Zippto Night Owl")
-        st.caption("Midnight-to-4 AM Strategy & Experiment Suite")
-        st.divider()
+        st.markdown(
+            """<div class="sidebar-brand">
+              <div class="sidebar-brand-title">🦉 Zippto Night Owl</div>
+              <div class="sidebar-brand-sub">Midnight-to-4 AM Strategy &amp; Experiment Suite</div>
+            </div>""",
+            unsafe_allow_html=True,
+        )
         page = st.radio(
             "Navigation",
             [
@@ -228,26 +311,35 @@ def main() -> None:
             index=0,
         )
         st.divider()
-        st.markdown("### Global Filters")
+        st.markdown("**Global Filters**")
         window_choice = st.selectbox(
             "Time Window",
             ["Since Launch (Wks 9–16)", "All 16 Weeks (Wks 1–16)", "Pre-Launch (Wks 1–8)"],
             index=0,
         )
+        wk_min, wk_max = (
+            (9, 16)
+            if window_choice.startswith("Since")
+            else ((1, 8) if window_choice.startswith("Pre") else (1, 16))
+        )
+        week_range = st.slider(
+            "Calendar Week Range",
+            min_value=wk_min,
+            max_value=wk_max,
+            value=(wk_min, wk_max),
+            step=1,
+            key=f"wk_slider_{wk_min}_{wk_max}",
+        )
+        sel_weeks = list(range(week_range[0], week_range[1] + 1))
+
         sel_cities = st.multiselect("City", list(CANONICAL_CITIES), default=list(CANONICAL_CITIES))
         sel_hour_bands = st.multiselect("Hour Band", HOUR_BAND_ORDER, default=HOUR_BAND_ORDER)
-        week_opts = (
-            list(range(9, 17))
-            if window_choice.startswith("Since")
-            else (list(range(1, 9)) if window_choice.startswith("Pre") else list(range(1, 17)))
-        )
-        sel_weeks = st.multiselect("Calendar Week", week_opts, default=week_opts)
         sel_exp_group = st.selectbox("Experiment Group", ["All Users", "control", "free_delivery"], index=0)
 
-        st.divider()
-        st.caption(
-            "💡 **Filter-safe economics:** Fixed store-night cost (₹2,300) is precomputed "
-            "across complete store-nights before any filter runs — never redistributed onto subsets."
+        st.markdown(
+            '<div class="sidebar-note"><b>Filter-safe economics:</b> Fixed store-night cost (₹2,300) '
+            'is precomputed across complete store-nights before any filter runs — never redistributed onto subsets.</div>',
+            unsafe_allow_html=True,
         )
 
     # Apply global filters safely
