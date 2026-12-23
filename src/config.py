@@ -9,7 +9,7 @@ import pandas as pd
 # ── Project paths ──────────────────────────────────────────────────────────────
 ROOT_DIR = Path(__file__).resolve().parent.parent
 RAW_DIR = ROOT_DIR / "Data"
-PROCESSED_DIR = ROOT_DIR / "data" / "processed"
+PROCESSED_DIR = ROOT_DIR / "Data" / "processed"  # Matches exact 'Data' dir casing for Linux/Streamlit Cloud
 OUTPUTS_DIR = ROOT_DIR / "outputs"
 FIGURES_DIR = OUTPUTS_DIR / "figures"
 REPORT_DIR = ROOT_DIR / "report"
