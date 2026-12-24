@@ -9,7 +9,7 @@
 
 | Deliverable | Link / Path |
 |---|---|
-| **Live Interactive Dashboard (Streamlit)** | *(Add Streamlit Cloud URL after Task 10 deploy — runs locally via `streamlit run dashboard/app.py`)* |
+| **Live Interactive Dashboard (Streamlit)** | https://zippto-night-owl-dshboard.streamlit.app/ |
 | **1-Page CFO Decision Memo (PDF)** | [`report/cfo_memo.pdf`](report/cfo_memo.pdf) |
 | **Full 12-Section Analytics Report (PDF)** | [`report/final_report.pdf`](report/final_report.pdf) |
 | **12 Official Questions + Queries** | [`outputs/answers.md`](outputs/answers.md) · [`outputs/answers.csv`](outputs/answers.csv) |
