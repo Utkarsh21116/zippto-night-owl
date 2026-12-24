@@ -9,7 +9,7 @@
 
 | Deliverable | Link / Path |
 |---|---|
-| **Live Interactive Dashboard (Streamlit)** | https://zippto-night-owl-dshboard.streamlit.app/ |
+| **Live Interactive Dashboard (Streamlit)** | [Open the live dashboard](https://zippto-night-owl-dshboard.streamlit.app/) |
 | **1-Page CFO Decision Memo (PDF)** | [`report/cfo_memo.pdf`](report/cfo_memo.pdf) |
 | **Full 12-Section Analytics Report (PDF)** | [`report/final_report.pdf`](report/final_report.pdf) |
 | **12 Official Questions + Queries** | [`outputs/answers.md`](outputs/answers.md) · [`outputs/answers.csv`](outputs/answers.csv) |
