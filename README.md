@@ -78,8 +78,9 @@
 ## Quickstart & Exact Reproducibility
 
 ```bash
-# 1. Install dependencies (Python 3.12+)
-pip install -r requirements.txt
+# 1. Install full local dependencies (Python 3.12+)
+#    (Streamlit Cloud automatically uses the slim dashboard-only requirements.txt)
+pip install -r requirements-dev.txt
 
 # 2. Run full reproducible pipeline (raw Data/ -> processed Parquet -> CSVs -> charts)
 python -m src.cleaning

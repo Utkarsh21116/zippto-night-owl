@@ -1,15 +1,8 @@
-# Zippto Night Owl — pinned pure Python / Pandas dependencies (Python 3.12.4)
-# Updated continuously as packages are used across analysis, dashboard, and PDFs.
+# Lightweight dependencies for Streamlit Community Cloud (dashboard/app.py)
+# For full local analysis, notebooks, charts & PDF generation, see requirements-dev.txt
 
-pandas==2.2.3
-numpy==2.1.2
-pyarrow==18.1.0
-scipy==1.15.3
-statsmodels==0.14.4
-scikit-learn==1.7.0
-matplotlib==3.10.0
-seaborn==0.13.2
-plotly==6.1.2
-streamlit==1.46.0
-jupyter
-playwright
+streamlit>=1.40,<2.0
+pandas>=2.2,<3.0
+numpy>=1.26,<3.0
+pyarrow>=15.0
+plotly>=5.24
