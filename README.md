@@ -17,7 +17,6 @@
 | **M7 AI Judgment & Verification Log** | [`report/ai_judgment_log.md`](report/ai_judgment_log.md) |
 | **Data Dictionary & SHA-256 Checksums** | [`report/DATA_DICTIONARY.md`](report/DATA_DICTIONARY.md) |
 | **Decisions Log** | [`report/DECISIONS.md`](report/DECISIONS.md) |
-| **Judge Walkthrough Script (3–5 min)** | [`report/walkthrough_guide.md`](report/walkthrough_guide.md) |
 
 ---
 
@@ -36,7 +35,7 @@
 | On-Time % (SLA Illusion!) | Night **80.31%** (15m SLA) vs Day **66.58%** (10m SLA) — **≤10m speed: 28.35% vs 66.58%** |
 | Night Margin / Order (since launch) | **−₹21.52** Q6 baseline · **−₹24.30** refund-adj · **+₹48.71** variable CM |
 | Worst City Night Margin / Order | **Hyderabad (−₹52.14 baseline / −₹54.62 refrev)** *(worst total ₹ loss: Gurugram)* |
-| Break-Even Orders / Store-Night | All-Paid **38.9** (`35.4%` clear) · Observed **50.1** (`7.6%`) · All-Free **66.7** (**`0.00%` clear**) |
+| Break-Even Orders / Store-Night | All-Paid **38.9** (`26.6%` clear, scaled) · Observed **50.1** (`7.6%`) · All-Free **66.7** (**`0.2%` clear, scaled**) |
 | Experiment ITT Lift (n = 42,000) | Night orders **+14.85%** (`[+10.1%, +19.8%]`, `p < 1e-4`) · Night Var CM **−33.1%** |
 | Bonus A — Daytime Halo | No halo / no cannibalization (ratio `1.00×` post-launch; DiD `Δ = −0.053`, `p = 0.089`) |
 | Bonus B — 4-Week Demand Forecast | **7-Day MA wins** (MAPE `3.20%`, MASE `0.60`): **14,152** orders → BLR Paid **+₹0.11L** (`95% PI: [+₹0.07L, +₹0.15L]`) |

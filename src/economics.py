@@ -61,28 +61,57 @@ def _compute_bridge_row(df: pd.DataFrame, fixed_cost: float, store_nights: int) 
 
 
 def _compute_breakeven_table(
-    post_night: pd.DataFrame, store_nights: pd.DataFrame, fixed_per_sn: float
+    post_night: pd.DataFrame,
+    store_nights: pd.DataFrame,
+    users: pd.DataFrame,
+    fixed_per_sn: float,
 ) -> pd.DataFrame:
-    """Break-even orders per store-night under Observed, All-Paid (Control), and All-Free."""
+    """Break-even orders/store-night using POLICY-SCALED store-night volume per fee policy.
+
+    Scales each store-night's observed volume by the policy demand ratio derived from
+    the randomized arms:
+      paid_factor(city) = (ctrl_orders / ctrl_users) / (obs_orders / total_users)
+      free_factor(city) = (free_orders / free_users) / (obs_orders / total_users)
+    Also retains `pct_obs_sn_clearing_be_refrev` for comparison against raw observed volume.
+    """
+    c_pop = users.groupby("city")["customer_id"].nunique()
+    c_ctrl = users[users["experiment_group"] == "control"].groupby("city")["customer_id"].nunique()
+    c_free = users[users["experiment_group"] == "free_delivery"].groupby("city")["customer_id"].nunique()
+    c_obs = post_night.groupby("city").size()
+    c_ctrl_o = post_night[post_night["experiment_group"] == "control"].groupby("city").size()
+    c_free_o = post_night[post_night["experiment_group"] == "free_delivery"].groupby("city").size()
+
+    paid_fac_city = ((c_ctrl_o / c_ctrl) / (c_obs / c_pop)).to_dict()
+    free_fac_city = ((c_free_o / c_free) / (c_obs / c_pop)).to_dict()
+
+    sn_scaled = store_nights.copy()
+    sn_scaled["obs_orders"] = sn_scaled["night_orders"].astype(float)
+    sn_scaled["paid_scaled_orders"] = sn_scaled.apply(
+        lambda r: r["obs_orders"] * paid_fac_city[r["city"]], axis=1
+    )
+    sn_scaled["free_scaled_orders"] = sn_scaled.apply(
+        lambda r: r["obs_orders"] * free_fac_city[r["city"]], axis=1
+    )
+
     rows = []
-    scopes = [("All Cities", post_night, store_nights)] + [
-        (c, post_night[post_night["city"] == c], store_nights[store_nights["city"] == c])
+    scopes = [("All Cities", post_night, sn_scaled)] + [
+        (c, post_night[post_night["city"] == c], sn_scaled[sn_scaled["city"] == c])
         for c in sorted(store_nights["city"].unique())
     ]
     policies = [
-        ("Observed Mix", lambda d: d),
-        ("All Paid (Control)", lambda d: d[d["experiment_group"] == "control"]),
-        ("All Free (Treatment)", lambda d: d[d["experiment_group"] == "free_delivery"]),
+        ("Observed Mix", lambda d: d, "obs_orders"),
+        ("All Paid (Control)", lambda d: d[d["experiment_group"] == "control"], "paid_scaled_orders"),
+        ("All Free (Treatment)", lambda d: d[d["experiment_group"] == "free_delivery"], "free_scaled_orders"),
     ]
     for scope_name, ord_sub, sn_sub in scopes:
-        actual = sn_sub["night_orders"]
-        for policy_name, fn in policies:
+        actual = sn_sub["obs_orders"]
+        for policy_name, fn, vol_col in policies:
             p_df = fn(ord_sub)
+            scaled_vol = sn_sub[vol_col]
             vcm = float(p_df["variable_cm"].sum() / len(p_df))
             vcm_ref = float(p_df["variable_cm_after_refund_rev"].sum() / len(p_df))
             be_base = fixed_per_sn / vcm if vcm > 0 else np.inf
             be_ref = fixed_per_sn / vcm_ref if vcm_ref > 0 else np.inf
-            # Note: pct_sn_above_be compares observed store-night volume against policy break-even
             rows.append(
                 {
                     "scope": scope_name,
@@ -93,16 +122,21 @@ def _compute_breakeven_table(
                     "breakeven_orders_baseline": be_base,
                     "breakeven_orders_refrev": be_ref,
                     "actual_sn_mean_orders": float(actual.mean()),
+                    "policy_scaled_sn_mean_orders": float(scaled_vol.mean()),
                     "actual_sn_median_orders": float(actual.median()),
+                    "policy_scaled_sn_median_orders": float(scaled_vol.median()),
                     "actual_sn_p25_orders": float(actual.quantile(0.25)),
                     "actual_sn_p75_orders": float(actual.quantile(0.75)),
                     "actual_sn_min_orders": int(actual.min()),
                     "actual_sn_max_orders": int(actual.max()),
                     "store_nights_count": int(len(sn_sub)),
-                    "pct_sn_clearing_be_baseline": float((actual >= be_base).mean() * 100.0)
+                    "pct_sn_clearing_be_baseline": float((scaled_vol >= be_base).mean() * 100.0)
                     if np.isfinite(be_base)
                     else 0.0,
-                    "pct_sn_clearing_be_refrev": float((actual >= be_ref).mean() * 100.0)
+                    "pct_sn_clearing_be_refrev": float((scaled_vol >= be_ref).mean() * 100.0)
+                    if np.isfinite(be_ref)
+                    else 0.0,
+                    "pct_obs_sn_clearing_be_refrev": float((actual >= be_ref).mean() * 100.0)
                     if np.isfinite(be_ref)
                     else 0.0,
                 }
@@ -553,8 +587,8 @@ def run_economics_analysis(write_outputs: bool = True) -> dict:
         )
     refund_sens = pd.DataFrame(ref_sens_rows)
 
-    # 7. Break-even table
-    breakeven = _compute_breakeven_table(post_night, store_nights, fixed_per_sn)
+    # 7. Break-even table (policy-scaled store-night volumes!)
+    breakeven = _compute_breakeven_table(post_night, store_nights, users, fixed_per_sn)
 
     # 8. Promo-Code Forensics (SAVE15 / NIGHT15 / NONE x experiment group)
     promo_df = (

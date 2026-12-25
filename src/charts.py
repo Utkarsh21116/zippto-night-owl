@@ -178,10 +178,11 @@ def generate_m2_charts(econ: dict, m3_numeric: dict) -> list[str]:
     ax.set_xlabel("Delivered Night Orders per Store-Night")
     ax.set_ylabel("Count of Store-Nights (Total = 896)")
     ax.set_xlim(0, 77)
+    be_pct = be[be["scope"] == "All Cities"].set_index("policy")["pct_sn_clearing_be_refrev"].to_dict()
     ax.set_title(
-        "Store-Night Volume Distribution vs. Break-Even Frontiers (8 Weeks Post-Launch, Refund-Adjusted)\n"
-        "Every vertical line shows orders needed to cover ₹2,300 fixed cost under that delivery-fee policy",
-        fontsize=11, fontweight="bold", loc="left", pad=10,
+        "Observed Store-Night Volumes vs. Policy Break-Even Frontiers (8 Weeks, Refund-Adjusted)\n"
+        f"Policy-scaled % clearing BE: All-Paid {be_pct['All Paid (Control)']:.1f}% | Observed {be_pct['Observed Mix']:.1f}% | All-Free {be_pct['All Free (Treatment)']:.1f}%",
+        fontsize=10.8, fontweight="bold", loc="left", pad=10,
     )
     ax.legend(title="City", frameon=True, facecolor="white", edgecolor=PALETTE["border"], fontsize=8.4, loc="upper left")
     saved.append(_save(fig, "store_night_distribution.png"))

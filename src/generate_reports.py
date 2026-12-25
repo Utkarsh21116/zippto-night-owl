@@ -205,13 +205,13 @@ def build_cfo_memo_html(b: dict) -> str:
   <div class="pillars">
     <div class="pillar crimson">
       <h4>1. Unit Economics (Observed Mix)</h4>
-      <div class="big">₹{night_obs_full_ref:+.2f} <span style="font-size:8pt;font-weight:600;color:#64748B">/ order</span></div>
-      <p>Variable CM is <b>+₹{night_obs_var:.2f}/order</b>, but ₹20.61L fixed cost ({cs['store_nights_total']} store-nights, ₹70.23/ord) turns 8-wk net CM to <b>₹{obs_loss_l:.2f}L</b> (Q6 baseline: ₹{night_obs_full_base:+.2f}/ord). <b>{be_all.loc['All Free (Treatment)','pct_sn_clearing_be_refrev']:.2f}%</b> of nights clear All-Free breakeven (66.7 ord) vs. <b>{be_all.loc['All Paid (Control)','pct_sn_clearing_be_refrev']:.1f}%</b> All-Paid (38.9 ord).</p>
+      <div class="big">₹{night_obs_full_base:+.2f} <span style="font-size:8pt;font-weight:600;color:#64748B">/ order</span></div>
+      <p>Official Q6 baseline after ₹20.61L fixed cost ({cs['store_nights_total']} store-nights); <b>₹{night_obs_full_ref:+.2f}/ord</b> after lost refund margin (var CM: +₹{night_obs_var:.2f}). Scaling demand to each policy, <b>{be_all.loc['All Free (Treatment)','pct_sn_clearing_be_refrev']:.1f}%</b> of store-nights clear All-Free breakeven (66.7 ord) vs. <b>{be_all.loc['All Paid (Control)','pct_sn_clearing_be_refrev']:.1f}%</b> All-Paid (38.9 ord).</p>
     </div>
     <div class="pillar amber">
       <h4>2. Waiver Experiment (ITT, n=42k)</h4>
       <div class="big">{es.loc['night_var_cm_refrev','rel_lift_pct']:+.1f}% <span style="font-size:8pt;font-weight:600;color:#64748B">profit / user</span></div>
-      <p>Pooled <b>{es.loc['night_orders','rel_lift_pct']:+.1f}%</b> order lift masks steep novelty decay: <b>{wk1['rel_lift_pct']:+.1f}%</b> (Wk 1) → <b>{wk8['rel_lift_pct']:+.2f}%</b> (Wk 8, CI [{wk8['rel_ci_low_pct']:+.1f}%, {wk8['rel_ci_high_pct']:+.1f}%], trend p = {tr['orders_interaction_pvalue']:.1e}). Conversion was NS (p = {es.loc['night_converted','p_value']:.2f}). All 12 BH-FDR subgroups lose profit (q &lt; 0.0001).</p>
+      <p>Pooled <b>{es.loc['night_orders','rel_lift_pct']:+.1f}%</b> order lift masks steep novelty decay: <b>{wk1['rel_lift_pct']:+.1f}%</b> (Wk 1) → <b>{wk8['rel_lift_pct']:+.2f}%</b> (Wk 8, CI [{wk8['rel_ci_low_pct']:+.1f}%, {wk8['rel_ci_high_pct']:+.1f}%], trend p = {tr['orders_interaction_pvalue']:.1e}). New-buyer conversion did not move meaningfully (+{es.loc['night_converted','rel_lift_pct']:.1f}%, p = {es.loc['night_converted','p_value']:.2f}). Every city &amp; user segment tested loses profit (adj. q &lt; 0.0001).</p>
     </div>
     <div class="pillar">
       <h4>3. Cash Impact &amp; Forecast</h4>
@@ -234,7 +234,7 @@ def build_cfo_memo_html(b: dict) -> str:
       <ul class="tight">
         <li><b>Avoidable vs. stranded fixed cost:</b> Exit savings assume ₹2,300/store-night ceases. If committed, closing destroys <b>−₹14.98L</b> (D2) to <b>−₹20.61L</b> (E2). Audit leases/staffing contracts before closing any dark store.</li>
         <li><b>No launch control city:</b> All 4 cities launched simultaneously, so the causal impact of launching night delivery itself is not identifiable. Pre/post daytime orders stayed flat (no halo or cannibalization).</li>
-        <li><b>Late-week power &amp; spillover:</b> Wk 8 MDE (80% power) is <b>±{mde_w8:.1f}%</b> — we cannot prove zero lift, only that large early gains evaporated. All-Paid scaling assumes no congestion shift (SUTVA p = 0.43, clean).</li>
+        <li><b>Late-week uncertainty &amp; spillover:</b> Week 8 sample precision is <b>±{mde_w8:.1f}%</b> — we cannot prove zero lift, only that large early gains evaporated. No linear congestion slowdown was detected in control delivery times (p = 0.43), though small spillover effects cannot be ruled out.</li>
         <li><b>Double-subsidy &amp; SLA risk:</b> <code>NIGHT15</code> stacked on <b>{n_free_night15:,}</b> free-delivery orders (₹{disc_leak_l:.2f}L discount leak). Night speed ≤10m is <b>28.4%</b> vs Day 66.6% (15m vs 10m SLA asymmetry).</li>
       </ul>
     </div>
@@ -593,7 +593,7 @@ def build_final_report_html(b: dict) -> str:
   <h2>6. Break-Even Frontier, Store Ranking &amp; Operational Levers</h2>
   <figure>
     <img src="{_img_data_uri('store_night_distribution.png')}" alt="Store Night Distribution">
-    <figcaption><b>Figure 4 — Store-Night Volume Distribution vs. Break-Even Frontiers:</b> Moving from All-Free (66.7 ord BE, 0.0% clearing) to All-Paid (38.9 ord BE, 35.4% clearing) dramatically shifts store viability.</figcaption>
+    <figcaption><b>Figure 4 — Store-Night Volume Distribution vs. Break-Even Frontiers:</b> Histogram shows observed volumes; scaling each store-night by its city-level policy demand factor yields <b>{be.loc[(be['scope']=='All Cities')&(be['policy']=='All Paid (Control)'),'pct_sn_clearing_be_refrev'].iloc[0]:.1f}%</b> clearing All-Paid (38.9 ord BE) vs. <b>{be.loc[(be['scope']=='All Cities')&(be['policy']=='Observed Mix'),'pct_sn_clearing_be_refrev'].iloc[0]:.1f}%</b> Observed (50.1 ord) vs. <b>{be.loc[(be['scope']=='All Cities')&(be['policy']=='All Free (Treatment)'),'pct_sn_clearing_be_refrev'].iloc[0]:.1f}%</b> All-Free (66.7 ord).</figcaption>
   </figure>
   {be_tbl}
   <div class="two-col">
@@ -636,7 +636,7 @@ def build_final_report_html(b: dict) -> str:
   <div class="callout crimson">
     <b>Could the experiment result be wrong? Forensics check:</b>
     <ul style="margin-bottom:0">
-      <li><b>SUTVA / Congestion:</b> Clean — control delivery time shows zero degradation on busy store-nights (r = {sutva['r_orders_vs_ctrl_del_min']:+.3f}, p = {sutva['p_orders_vs_ctrl_del_min']:.3f}).</li>
+      <li><b>SUTVA / Congestion:</b> No detectable linear congestion effect in control delivery times on busy store-nights (r = {sutva['r_orders_vs_ctrl_del_min']:+.3f}, p = {sutva['p_orders_vs_ctrl_del_min']:.3f}); note that a non-significant test does not prove zero spillover.</li>
       <li><b>Late-week power (MDE):</b> Wk 8 MDE (80% power) = ±{mde.loc[mde['window'].str.contains('Week 8'),'mde_rel_pct_80pct'].iloc[0]:.1f}%, so we do <i>not</i> claim the true Wk 8 effect is exactly 0% — only that early surge dissipated.</li>
       <li><b>Promo stacking:</b> <code>NIGHT15</code> redeemed equally across arms (18.01% vs 18.25%, p = 0.592), leaking ₹1.69L in double subsidies on free orders.</li>
       <li><b>Pre-launch chance imbalance:</b> Tiny |SMD| ≤ 0.031 on pre-active share (0.868 vs 0.858, p = 0.002) and tenure (253.6 vs 256.6d, p = 0.009) — disclosed transparently; pre-orders (p = 0.826) and pre-GMV (p = 0.534) are balanced.</li>

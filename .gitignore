@@ -19,8 +19,9 @@ Thumbs.db
 *.key
 .streamlit/secrets.toml
 
-# Working source blueprint (optional local file)
+# Working source blueprint & private interview prep (keep local, do not publish)
 Zippto_Final_Execution_Blueprint.docx
+report/walkthrough_guide.md
 
 # Raw data is read-only; keep ignored only if too large, otherwise note:
 # orders.csv is 36.9 MB (< 100 MB GitHub limit). Uncomment below if excluding raw data:
