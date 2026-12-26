@@ -26,6 +26,7 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
+import streamlit.components.v1 as components
 
 from src.ask_data import SUGGESTED_QUESTIONS, answer_question
 from src.config import (
@@ -310,6 +311,8 @@ def main() -> None:
             ],
             index=0,
         )
+        st.markdown("---")
+        show_docs = st.toggle("📄 CFO memo (M6) & AI log (M7)")
         st.divider()
         st.markdown("**Global Filters**")
         window_choice = st.selectbox(
@@ -364,6 +367,21 @@ def main() -> None:
         users_filt = users_filt[users_filt["experiment_group"] == sel_exp_group]
 
     partial_night_slice = (sel_exp_group != "All Users") or ("Night (00-04)" in sel_hour_bands and len(sel_hour_bands) < len(HOUR_BAND_ORDER))
+
+    if show_docs:
+        st.subheader("CFO memo (M6)")
+        memo_pdf_path = REPORT_DIR / "cfo_memo.pdf"
+        if memo_pdf_path.exists():
+            st.download_button(
+                "Download 1-page CFO memo (PDF)",
+                data=memo_pdf_path.read_bytes(),
+                file_name="cfo_memo.pdf",
+                mime="application/pdf",
+            )
+        components.html((REPORT_DIR / "cfo_memo.html").read_text(encoding="utf-8"), height=1200, scrolling=True)
+        st.subheader("AI judgment log (M7)")
+        st.markdown((REPORT_DIR / "ai_judgment_log.md").read_text(encoding="utf-8"))
+        st.stop()
 
     # ── PAGE 1: OVERVIEW ───────────────────────────────────────────────────────
     if page == "1. Overview":
