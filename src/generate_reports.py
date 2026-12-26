@@ -233,7 +233,7 @@ def build_cfo_memo_html(b: dict) -> str:
       <div class="section-title">Key Risks, Limitations &amp; Mitigations</div>
       <ul class="tight">
         <li><b>Avoidable vs. stranded fixed cost:</b> Exit savings assume ₹2,300/store-night ceases. If committed, closing destroys <b>−₹14.98L</b> (D2) to <b>−₹20.61L</b> (E2). Audit leases/staffing contracts before closing any dark store.</li>
-        <li><b>No launch control city:</b> All 4 cities launched simultaneously, so the causal impact of launching night delivery itself is not identifiable. Pre/post daytime orders stayed flat (no halo or cannibalization).</li>
+        <li><b>No launch control city:</b> All 4 cities launched simultaneously, so the causal impact of launching night delivery itself is not identifiable. Daytime orders were flat before and after launch; without a control city, this does not rule out a halo or cannibalisation effect.</li>
         <li><b>Late-week uncertainty &amp; spillover:</b> Week 8 sample precision is <b>±{mde_w8:.1f}%</b> — we cannot prove zero lift, only that large early gains evaporated. No linear congestion slowdown was detected in control delivery times (p = 0.43), though small spillover effects cannot be ruled out.</li>
         <li><b>Double-subsidy &amp; SLA risk:</b> <code>NIGHT15</code> stacked on <b>{n_free_night15:,}</b> free-delivery orders (₹{disc_leak_l:.2f}L discount leak). Night speed ≤10m is <b>28.4%</b> vs Day 66.6% (15m vs 10m SLA asymmetry).</li>
       </ul>
@@ -677,7 +677,7 @@ def build_final_report_html(b: dict) -> str:
   <div class="pb"></div>
   <h2>11. Bonus Analyses — Daytime Halo &amp; 4-Week Demand Forecast</h2>
   <h3>Bonus A: Do Night Users Order More During the Day?</h3>
-  <p>No meaningful halo and no cannibalization: night adopters (n = 8,968) and non-night users (n = 33,032) order identically during daytime post-launch (3.44 vs 3.44 orders/user; descriptive DiD Δ = −0.053, p = 0.089). Causal waiver effect on daytime orders is +0.95% (p = 0.275, NS).</p>
+  <p>Daytime orders were flat before and after launch: night adopters (n = 8,968) and non-night users (n = 33,032) ordered virtually identically during daytime post-launch (3.44 vs 3.44 orders/user; descriptive DiD Δ = −0.053, p = 0.089). Without an untreated control city, this does not rule out a halo or cannibalisation effect. Separately, the randomized fee-waiver effect on daytime orders was +0.95% (p = 0.275, not statistically significant).</p>
   <figure>
     <img src="{_img_data_uri('bonus_daytime_halo.png')}" style="width:76%" alt="Bonus A Daytime Halo">
     <figcaption><b>Figure 12 — Bonus A (Descriptive, NON-Causal):</b> Pre-launch and post-launch daytime ordering parity across adopters and non-adopters.</figcaption>

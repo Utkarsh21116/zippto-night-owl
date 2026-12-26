@@ -807,7 +807,7 @@ def main() -> None:
             st.markdown(
                 f'<div class="callout-good"><b>Verdict:</b> Night adopters (n = 8,968) and non-night users (n = 33,032) order identically during the day '
                 f'(post-launch ratio <b>{hs["post_launch_ratio_adopters_vs_non"]:.2f}×</b>; pre-launch <b>{hs["pre_launch_ratio_adopters_vs_non"]:.2f}×</b>; '
-                f'descriptive DiD Δ = <b>{hs["did_delta_diff_orders"]:+.3f}</b>, p = {hs["did_delta_pvalue"]:.3f}). No cannibalization and no halo.</div>',
+                f'descriptive DiD Δ = <b>{hs["did_delta_diff_orders"]:+.3f}</b>, p = {hs["did_delta_pvalue"]:.3f}). Daytime orders were flat before and after launch; without a control city, this does not rule out a halo or cannibalisation effect.</div>',
                 unsafe_allow_html=True,
             )
             st.markdown("#### Descriptive Cohort Comparison *(non-causal)*")

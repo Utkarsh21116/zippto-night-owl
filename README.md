@@ -37,7 +37,7 @@
 | Worst City Night Margin / Order | **Hyderabad (−₹52.14 baseline / −₹54.62 refrev)** *(worst total ₹ loss: Gurugram)* |
 | Break-Even Orders / Store-Night | All-Paid **38.9** (`26.6%` clear, scaled) · Observed **50.1** (`7.6%`) · All-Free **66.7** (**`0.2%` clear, scaled**) |
 | Experiment ITT Lift (n = 42,000) | Night orders **+14.85%** (`[+10.1%, +19.8%]`, `p < 1e-4`) · Night Var CM **−33.1%** |
-| Bonus A — Daytime Halo | No halo / no cannibalization (ratio `1.00×` post-launch; DiD `Δ = −0.053`, `p = 0.089`) |
+| Bonus A — Daytime Halo | Flat pre/post daytime orders (ratio `1.00×`; DiD `Δ = −0.053`, `p = 0.089`); without a control city, does not rule out halo or cannibalisation |
 | Bonus B — 4-Week Demand Forecast | **7-Day MA wins** (MAPE `3.20%`, MASE `0.60`): **14,152** orders → BLR Paid **+₹0.11L** (`95% PI: [+₹0.07L, +₹0.15L]`) |
 
 ---
