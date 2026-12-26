@@ -449,6 +449,29 @@ def build_final_report_html(b: dict) -> str:
     ai_df = pd.DataFrame(ai_rows, columns=["#", "Date / Task", "AI Suggestion", "Verification", "Outcome", "Lesson"])
     ai_tbl = _render_table(ai_df.map(_md_inline), alignments=["center", "left", "left", "left", "left", "left"], compact=True)
 
+    # Embed exact 1-page CFO memo (scoped CSS, dedicated @page memo) right after Cover Page
+    memo_full = build_cfo_memo_html(b)
+    memo_style_raw = re.search(r"<style>(.*?)</style>", memo_full, flags=re.S).group(1)
+    # Remove memo @page rule (we apply @page memo below) and scope every selector to .memo-page
+    memo_style_raw = re.sub(r"@page\s*\{[^}]*\}", "", memo_style_raw)
+    scoped_rules = []
+    for block in memo_style_raw.split("}"):
+        if "{" not in block:
+            continue
+        sel, body = block.split("{", 1)
+        sels = []
+        for s in sel.split(","):
+            s = s.strip()
+            if not s:
+                continue
+            if s in ("body", "*"):
+                sels.append(".memo-page" if s == "body" else ".memo-page *")
+            else:
+                sels.append(f".memo-page {s}")
+        scoped_rules.append(", ".join(sels) + " {" + body + "}")
+    memo_scoped_css = "\n".join(scoped_rules)
+    memo_body = re.search(r"<body>(.*?)</body>", memo_full, flags=re.S).group(1)
+
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -456,6 +479,9 @@ def build_final_report_html(b: dict) -> str:
 <title>Zippto Night Owl — Final Analytics Report</title>
 <style>
   @page {{ size: A4; margin: 13mm 13mm 14mm 13mm; }}
+  @page memo {{ size: A4; margin: 9mm 11mm 9mm 11mm; }}
+  .memo-page {{ page: memo; page-break-after: always; }}
+  {memo_scoped_css}
   * {{ box-sizing: border-box; }}
   body {{
     font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Arial, sans-serif;
@@ -532,6 +558,11 @@ def build_final_report_html(b: dict) -> str:
     </div>
   </div>
 
+  <!-- EMBEDDED 1-PAGE CFO MEMO (M6) -->
+  <div class="memo-page">
+    {memo_body}
+  </div>
+
   <!-- 1. EXECUTIVE SUMMARY -->
   <h2>1. Executive Summary — Two Separate Decisions</h2>
   <div class="callout">
@@ -542,7 +573,7 @@ def build_final_report_html(b: dict) -> str:
     <div class="kpi crimson"><div class="k">Night Loaded CM (Q6)</div><div class="v">−₹21.52</div></div>
     <div class="kpi crimson"><div class="k">Night RefRev CM</div><div class="v">−₹24.30</div></div>
     <div class="kpi teal"><div class="k">All-Paid BE Orders/SN</div><div class="v">38.9</div></div>
-    <div class="kpi"><div class="k">All-Free Nights Clearing</div><div class="v">0.00%</div></div>
+    <div class="kpi"><div class="k">All-Free Nights Clearing</div><div class="v">{be.loc[(be['scope']=='All Cities')&(be['policy']=='All Free (Treatment)'),'pct_sn_clearing_be_refrev'].iloc[0]:.1f}%</div></div>
   </div>
 
   <!-- 2. BUSINESS CONTEXT -->
